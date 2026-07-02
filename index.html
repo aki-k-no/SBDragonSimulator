@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hypixel SkyBlock Dragon Fight Simulator</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="hero">
+        <p class="eyebrow">Hypixel SkyBlock</p>
+        <h1>Dragon Fight Simulator</h1>
+        <p class="lead">
+          Ender Dragon wiki の公開情報をもとに、ドラゴン種別、Dragon Weight、
+          major loot、frag を再現するブラウザ用シミュレーターです。
+        </p>
+      </section>
+
+      <section class="card controls">
+        <div class="section-head">
+          <div>
+            <h2>Fight Setup</h2>
+            <p>Summoning Eyes 合計 8 を前提に、各プレイヤーの preset damage を固定入力します。</p>
+          </div>
+          <button id="resetPlayersButton" class="ghost-button" type="button">プレイヤー初期化</button>
+        </div>
+
+        <div class="top-controls">
+          <label>
+            <span>試行回数</span>
+            <input id="simulationCount" type="number" min="1" max="100000" step="1" value="10000" />
+          </label>
+          <label>
+            <span>Recombobulated Eyes</span>
+            <input id="recombEyes" type="number" min="0" max="8" step="1" value="0" />
+          </label>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Player</th>
+                <th>Eyes</th>
+                <th>Preset Damage</th>
+                <th>Magic Find</th>
+                <th>Pet Luck</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="playersTableBody"></tbody>
+          </table>
+        </div>
+
+        <p class="table-note">
+          Damage は戦闘前に固定入力する値です。シミュレーター内で実際にドラゴンが倒せるかどうかは判定せず、
+          この値をそのまま順位計算と Dragon Weight 計算に使います。
+        </p>
+
+        <div class="actions">
+          <button id="addPlayerButton" class="secondary-button" type="button">プレイヤー追加</button>
+          <button id="simulateOnceButton" class="primary-button" type="button">1回シミュレート</button>
+          <button id="simulateManyButton" class="primary-button" type="button">大量試行</button>
+        </div>
+
+        <p id="validationMessage" class="validation-message" aria-live="polite"></p>
+      </section>
+
+      <section class="card pricing">
+        <div class="section-head">
+          <div>
+            <h2>Pricing</h2>
+            <p>利益計算に使う価格です。未入力のドロップは 0 coin として扱います。</p>
+          </div>
+        </div>
+
+        <div class="top-controls">
+          <label>
+            <span>Summoning Eye Price</span>
+            <input id="eyePrice" type="number" min="0" step="1" value="1500000" />
+          </label>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Dragon</th>
+                <th>Fragment</th>
+                <th>Chestplate</th>
+                <th>Leggings</th>
+                <th>Boots</th>
+                <th>Helmet</th>
+              </tr>
+            </thead>
+            <tbody id="dragonPriceTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="price-grid">
+          <label>
+            <span>Dragon Horn</span>
+            <input id="priceDragonHorn" type="number" min="0" step="1" value="14000000" />
+          </label>
+          <label>
+            <span>Legendary Dragon Pet</span>
+            <input id="priceLegendaryDragonPet" type="number" min="0" step="1" value="500000000" />
+          </label>
+          <label>
+            <span>Epic Dragon Pet</span>
+            <input id="priceEpicDragonPet" type="number" min="0" step="1" value="150000000" />
+          </label>
+          <label>
+            <span>Aspect of the Dragons</span>
+            <input id="priceAotd" type="number" min="0" step="1" value="1700000" />
+          </label>
+        </div>
+      </section>
+
+      <section class="grid">
+        <article class="card">
+          <h2>Single Run</h2>
+          <div id="singleRunSummary" class="summary-panel muted">まだシミュレーションしていません。</div>
+          <div id="singleRunPlayers" class="player-results"></div>
+        </article>
+
+        <article class="card">
+          <h2>Batch Summary</h2>
+          <div id="batchSummary" class="summary-panel muted">大量試行の結果はここに表示されます。</div>
+          <div id="batchDistribution" class="distribution-grid"></div>
+        </article>
+      </section>
+
+      <section class="card assumptions">
+        <h2>Assumptions</h2>
+        <ul>
+          <li>ドラゴン種別の出現率は wiki の 16/16/16/16/16/16/4% を使用します。</li>
+          <li>7 個以上の recombobulated eye は Superior 確定として扱います。</li>
+          <li>Major loot は表の順番で判定し、1 個当選したら以降の major loot は停止します。</li>
+          <li>残り Weight は Dragon Fragment、Enchanted Ender Pearl、Ender Pearl に変換します。</li>
+          <li>Pet は `Magic Find + Pet Luck`、それ以外の 5% 未満レアドロップは `Magic Find` で補正します。</li>
+          <li>利益計算は eye cost と指定したドロップ価格だけを使います。未入力アイテムは 0 coin 扱いです。</li>
+        </ul>
+      </section>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
